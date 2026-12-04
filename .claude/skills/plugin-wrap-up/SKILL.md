@@ -1,6 +1,6 @@
 ---
 name: plugin-wrap-up
-description: End-of-session routine for the Highway DnD Tools Obsidian plugin - update STATUS, TESTING and SESSION_HISTORY, make sure the vault has the newest build, commit, give a kickstart prompt. Use when Tim says wrap up, finish, end the session, or before a long break.
+description: End-of-session routine for the Highway DnD Tools Obsidian plugin - update STATUS, TESTING and SESSION_HISTORY, make sure the vault has the newest build, commit, hand on the next session. Use when Tim says wrap up, finish, end the session, or before a long break.
 ---
 
 # Plugin session wrap-up
@@ -15,4 +15,4 @@ description: End-of-session routine for the Highway DnD Tools Obsidian plugin - 
 8. `git status`: remove or ignore stray files (logs, screenshots, the self-test note).
 9. Commit on `develop` with a descriptive message and push (`git fetch` first, push only `HEAD`). No merge to `main` (that is `plugin-release`).
 10. Tell Tim in two or three lines what is done, what is open, and what is not verified.
-11. **Kickstart prompt**: when the next steps are clear, end with a short prompt Tim can paste into the next chat, in a fenced code block: what to check or decide first and what to build. A few lines; point to STATUS instead of repeating it. Skip it when the next step is unclear and say why.
+11. **Hand-off**: when the next step is clear, write a short brief (topic, files to read first, the concrete first task, decisions not to reopen; a few lines, pointing to STATUS). In Claude Code, start the next session with it (`start_session`) and detach it to top level right away (`detach_session`), so it is a successor and not a nested child; then offer once to archive this session. In other tools: a kickstart prompt in a fenced `text` block, ready to paste. A side session started for parallel work never starts sessions or hands on a next session; it reports back to the session that started it. Skip it when the next step is unclear and say why.
