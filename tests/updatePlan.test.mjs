@@ -1,0 +1,93 @@
+// tests/updatePlan.test.mjs
+// Self-update rules: only newer releases, never during combat, only complete and matching downloads.
+import { describe, it, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+let U;
+
+before(async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hwy-update-'));
+    const outfile = join(dir, 'updatePlan.mjs');
+    await build({ entryPoints: [resolve('src/update/updatePlan.ts')], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent' });
+    U = await import(pathToFileURL(outfile).href);
+    rmSync(dir, { recursive: true, force: true });
+});
+
+const asset = (name) => ({ name, browser_download_url: `https://example.test/0.9.0/${name}` });
+const release = (tag, names = ['main.js', 'manifest.json', 'styles.css']) => ({ tag_name: tag, assets: names.map(asset) });
+
+describe('compareVersions', () => {
+    it('compares numbers, not text', () => {
+        assert.ok(U.compareVersions('0.10.0', '0.9.0') > 0);
+        assert.ok(U.compareVersions('0.8.0', '0.8.1') < 0);
+        assert.equal(U.compareVersions('v1.2.3', '1.2.3'), 0);
+    });
+
+    it('gives null for something that is not a version', () => {
+        assert.equal(U.compareVersions('latest', '0.8.0'), null);
+        assert.equal(U.compareVersions('0.8', '0.8.0'), null);
+    });
+});
+
+describe('planUpdate', () => {
+    it('updates to a newer release with all files', () => {
+        const plan = U.planUpdate({ installed: '0.8.0', release: release('0.9.0'), bridgeConnected: false });
+        assert.equal(plan.action, 'update');
+        assert.equal(plan.version, '0.9.0');
+        assert.deepEqual(plan.files.map((f) => f.name), ['main.js', 'manifest.json', 'styles.css']);
+    });
+
+    it('does nothing on the same version (a dev build in the vault stays)', () => {
+        assert.equal(U.planUpdate({ installed: '0.9.0', release: release('0.9.0'), bridgeConnected: false }).action, 'none');
+    });
+
+    it('never goes back to an older version', () => {
+        assert.equal(U.planUpdate({ installed: '0.10.0', release: release('0.9.0'), bridgeConnected: false }).action, 'none');
+    });
+
+    it('waits while the bridge is connected (never mid-combat)', () => {
+        const plan = U.planUpdate({ installed: '0.8.0', release: release('0.9.0'), bridgeConnected: true });
+        assert.equal(plan.action, 'wait');
+        assert.equal(plan.version, '0.9.0');
+    });
+
+    it('skips a release without main.js or manifest.json', () => {
+        assert.equal(U.planUpdate({ installed: '0.8.0', release: release('0.9.0', ['manifest.json']), bridgeConnected: false }).action, 'none');
+        assert.equal(U.planUpdate({ installed: '0.8.0', release: release('0.9.0', ['main.js']), bridgeConnected: false }).action, 'none');
+    });
+
+    it('installs without styles.css when the release has none', () => {
+        const plan = U.planUpdate({ installed: '0.8.0', release: release('0.9.0', ['main.js', 'manifest.json']), bridgeConnected: false });
+        assert.deepEqual(plan.files.map((f) => f.name), ['main.js', 'manifest.json']);
+    });
+
+    it('skips drafts, pre-releases and no release at all', () => {
+        assert.equal(U.planUpdate({ installed: '0.8.0', release: { ...release('0.9.0'), prerelease: true }, bridgeConnected: false }).action, 'none');
+        assert.equal(U.planUpdate({ installed: '0.8.0', release: { ...release('0.9.0'), draft: true }, bridgeConnected: false }).action, 'none');
+        assert.equal(U.planUpdate({ installed: '0.8.0', release: null, bridgeConnected: false }).action, 'none');
+    });
+});
+
+describe('checkDownload', () => {
+    const mainJs = 'var x = 1;\n'.repeat(200) + 'module.exports = __toCommonJS(main_exports);';
+    const manifest = (id, version) => JSON.stringify({ id, version });
+
+    it('accepts our manifest with the expected version and a real build', () => {
+        assert.equal(U.checkDownload({ pluginId: 'highway-dnd-tools', version: '0.9.0', manifestText: manifest('highway-dnd-tools', '0.9.0'), mainJs }), null);
+    });
+
+    it('refuses a manifest of another plugin or another version', () => {
+        assert.match(U.checkDownload({ pluginId: 'highway-dnd-tools', version: '0.9.0', manifestText: manifest('other', '0.9.0'), mainJs }), /other/);
+        assert.match(U.checkDownload({ pluginId: 'highway-dnd-tools', version: '0.9.0', manifestText: manifest('highway-dnd-tools', '0.8.0'), mainJs }), /0\.8\.0/);
+    });
+
+    it('refuses a broken manifest or a cut-off main.js', () => {
+        assert.ok(U.checkDownload({ pluginId: 'highway-dnd-tools', version: '0.9.0', manifestText: '{not json', mainJs }));
+        assert.ok(U.checkDownload({ pluginId: 'highway-dnd-tools', version: '0.9.0', manifestText: manifest('highway-dnd-tools', '0.9.0'), mainJs: mainJs.slice(0, 500) }));
+    });
+});

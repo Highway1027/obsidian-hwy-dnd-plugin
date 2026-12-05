@@ -9,6 +9,7 @@ import { TrackerPaneButtons } from './src/bridge/TrackerPaneButton';
 import { quickReconnectTarget } from './src/bridge/reconnect';
 import { defaultTrackerName } from './src/bridge/connectChoices';
 import { authenticateWithApiToken, isAuthenticated } from './src/firebase';
+import { SelfUpdater } from './src/update/SelfUpdater';
 
 // Define the settings that our plugin will store.
 interface HwysDnDToolsSettings {
@@ -28,6 +29,7 @@ interface HwysDnDToolsSettings {
     lastTrackerId: string;
     lastTrackerConnectedAt: number;
     selfTestCaravanId: string;
+    autoUpdate: boolean;
 }
 
 // Set the default values for the settings.
@@ -48,6 +50,7 @@ const DEFAULT_SETTINGS: HwysDnDToolsSettings = {
     lastTrackerId: '',
     lastTrackerConnectedAt: 0,
     selfTestCaravanId: '',
+    autoUpdate: true,
 }
 
 // This is the main class for our plugin.
@@ -56,10 +59,26 @@ export default class HwysDnDToolsPlugin extends Plugin {
     bridgeManager: InitiativeBridgeManager | null = null;
     private statusBarEl: HTMLElement | null = null;
     private paneButtons: TrackerPaneButtons | null = null;
+    updater: SelfUpdater;
+    /** Last update check result, shown in the settings. */
+    updateStatus = 'Not checked yet.';
 
     // This function runs when the plugin is first loaded.
     async onload() {
         await this.loadSettings();
+
+        // Self-update from GitHub releases (replaces BRAT). Never while the bridge is connected.
+        this.updater = new SelfUpdater(this.app, this.manifest, () => this.bridgeManager?.isConnected ?? false);
+        this.addCommand({
+            id: 'check-for-updates',
+            name: 'Check for updates',
+            callback: () => this.checkForUpdates(false),
+        });
+        if (this.settings.autoUpdate) {
+            this.app.workspace.onLayoutReady(() => {
+                this.registerInterval(window.setTimeout(() => this.checkForUpdates(true), 5000));
+            });
+        }
 
         this.addCommand({
             id: 'insert-caravan-status',
@@ -345,6 +364,12 @@ export default class HwysDnDToolsPlugin extends Plugin {
         }
 
         this.addSettingTab(new HwysDnDToolsSettingTab(this.app, this));
+    }
+
+    async checkForUpdates(quiet: boolean): Promise<string> {
+        const result = await this.updater.check(quiet);
+        this.updateStatus = `${result.message} (checked ${new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })})`;
+        return this.updateStatus;
     }
 
     private refreshPaneButtons(): void {
@@ -945,6 +970,28 @@ class HwysDnDToolsSettingTab extends PluginSettingTab {
             cls: 'setting-item-description',
             attr: { style: 'margin-bottom: 20px; font-style: italic; color: var(--text-muted);' }
         });
+
+        new Setting(containerEl)
+            .setName('Automatic updates')
+            .setDesc('At startup, install a newer release from GitHub by itself (no BRAT needed). Never while the bridge is connected. Turn off in a vault with test builds.')
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.autoUpdate)
+                .onChange(async (value) => {
+                    this.plugin.settings.autoUpdate = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        const updateSetting = new Setting(containerEl)
+            .setName('Check for updates now')
+            .setDesc(this.plugin.updateStatus)
+            .addButton(button => button
+                .setButtonText('Check now')
+                .onClick(async () => {
+                    button.setDisabled(true).setButtonText('Checking…');
+                    const status = await this.plugin.checkForUpdates(false);
+                    updateSetting.setDesc(status);
+                    button.setDisabled(false).setButtonText('Check now');
+                }));
 
         new Setting(containerEl)
             .setName('API Token')

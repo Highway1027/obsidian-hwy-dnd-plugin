@@ -28,6 +28,8 @@ Obsidian plugin (id `highway-dnd-tools`) for the DM of Tim's D&D group. Main fea
 | `src/bridge/reconnect.ts` | Pure rule: one-click reconnect only to the last tracker, within 12 hours (tested) |
 | `src/bridge/connectChoices.ts` | Pure helpers for the connect window: tracker order, preselection, labels (tested) |
 | `src/selftest/BridgeSelfTest.ts` | Command "Run bridge self-test": plays webapp and DM in a webapp test copy only (`isTestCopy` + "TEST - " name), writes the note `Bridge self-test.md` |
+| `src/update/updatePlan.ts` | Pure self-update rules: newer release only, never while the bridge is connected, download check (tested) |
+| `src/update/SelfUpdater.ts` | Self-update (replaces BRAT): at startup and via "Check for updates", downloads the latest GitHub release, writes the plugin folder, reloads the plugin |
 | `src/selftest/checks.ts` | Pure self-test helpers: test-campaign guard, order compare, report (tested) |
 
 ## Commands
@@ -48,9 +50,9 @@ If git refuses with "dubious ownership" (the desktop folder was created on anoth
 - **Link by id, not name**: IT id ↔ webapp `obsidianId`. Names are only a fallback for the first match (full name, or first name when unique).
 - Keep matching and mapping logic pure (in `linking.ts` / `fieldMapping.ts`) and covered by `tests/`.
 - IT internals (Svelte stores) can change with IT updates: keep all IT access inside `itPluginAccess.ts`.
-- **Newest build before every hand test:** before asking Tim to test anything in Obsidian, make sure his vault runs the code being tested: `npm run vault` for unreleased code (then he reloads the plugin), or a release he updates via BRAT. Name the build (date and time, or version) in the sitting's "Before you start". If the test also needs webapp changes, they must be deployed first; say so.
+- **Newest build before every hand test:** before asking Tim to test anything in Obsidian, make sure his vault runs the code being tested: `npm run vault` for unreleased code (then he reloads the plugin), or a release (the plugin updates itself at startup; settings > "Check now" forces it). Name the build (date and time, or version) in the sitting's "Before you start". If the test also needs webapp changes, they must be deployed first; say so.
 - Webapp-side changes (Firestore rules, initiative functions) follow the webapp `AGENTS.md`.
-- Obsidian plugin basics: register listeners with `this.registerEvent`/`registerInterval` so they unload cleanly; no network calls beyond Firebase; `main.js` is build output (git-ignored).
+- Obsidian plugin basics: register listeners with `this.registerEvent`/`registerInterval` so they unload cleanly; no network calls beyond Firebase and the GitHub releases API (self-update); `main.js` is build output (git-ignored).
 
 ## Git
 

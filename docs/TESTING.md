@@ -1,6 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
+Sitting L waits for release 0.9.0 (self-update).
 
 Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
@@ -40,6 +41,25 @@ Before you start:
 
 - [ ] K7 Webapp: gear > sort debugger.
       -> The "DM Order" column shows 1, 2 ... for the ordered ties.
+
+## Sitting L: self-update instead of BRAT (about 10 min, on both PCs)
+
+Before you start:
+- Community plugins shows Highway DnD Tools 0.9.0. If not: BRAT > update, restart Obsidian.
+  This is the last time BRAT is needed. Same on the DM's PC.
+
+- [ ] L1 Obsidian: Settings > Highway DnD Tools > Check for updates now > Check now.
+      -> The line under it says "Up to date (0.9.0)".
+
+- [ ] L2 BRAT settings: remove Highway DnD Tools from BRAT's plugin list.
+      -> Community plugins still shows Highway DnD Tools 0.9.0, switched on.
+
+- [ ] L3 At the next release (or a test release 0.9.1): restart Obsidian, wait 10 seconds.
+      -> A notice "Highway DnD Tools updated to 0.9.1. Reloading the plugin".
+      -> Settings shows Version 0.9.1, without restarting Obsidian again.
+
+- [ ] L4 Same on the DM's PC, after L3.
+      -> The DM's settings show 0.9.1.
 
 ## Results so far
 
@@ -90,6 +110,6 @@ Same rules in every project (source: testing-format.md in Tim's ai-setup repo).
 This project:
 - Lines name the exact side (Obsidian, IT or webapp), button or pane to use.
 - Right build in "Before you start". Release: "Community plugins shows Highway DnD Tools
-  <version>. If not: BRAT > update, restart Obsidian." Unreleased build: "Community plugins
+  <version>. If not: Settings > Highway DnD Tools > Check now." Unreleased build: "Community plugins
   shows <version>; restart Obsidian to load the build of DD-MM-YYYY HH:MM."
 - npm run vault and deploys are agent steps and never appear in a sitting.
