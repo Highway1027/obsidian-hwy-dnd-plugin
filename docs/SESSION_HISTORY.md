@@ -2,6 +2,12 @@
 
 Short log for troubleshooting. Newest first, 3 to 6 lines per session; details in commit messages. Earlier plugin history is in the webapp repo, git tag `ai-prompting-legacy` (`.AI_PROMPTING/SESSION_HISTORY.md`).
 
+## 05-12-2026 - Self-update instead of BRAT (0.9.0)
+
+- BRAT once failed to update the DM's plugin before a live session. The plugin now checks the GitHub releases API at startup, downloads and checks the files, writes them and reloads itself (`src/update/`). Never while the bridge is connected; never to an older or equal version, so dev builds in the vault stay. Switch and "Check now" in settings.
+- AGENTS.md now allows GitHub API calls besides Firebase. Release and wrap-up skills no longer mention BRAT.
+- 97 tests + build passed, released 0.9.0 (main `f79aea5`). Install and reload inside Obsidian not seen yet: sitting L (L3 needs the next release).
+
 ## 23-10-2026 - DM tie order released (0.8.0)
 
 - Webapp: lint, 321 unit + 112 function tests, build passed; develop merged to main (`f8eeaa2`), Hosting deploy green, live bundle contains "DM Order" and `tieOrder`. No rules or functions deployed.

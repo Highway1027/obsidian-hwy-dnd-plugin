@@ -1,7 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
-Sitting L waits for release 0.9.0 (self-update).
+Sitting L is ready (0.9.0 released 05-12-2026, self-update).
 
 Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
