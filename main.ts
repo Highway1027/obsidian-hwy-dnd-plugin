@@ -10,6 +10,7 @@ import { quickReconnectTarget } from './src/bridge/reconnect';
 import { defaultTrackerName } from './src/bridge/connectChoices';
 import { authenticateWithApiToken, isAuthenticated } from './src/firebase';
 import { SelfUpdater } from './src/update/SelfUpdater';
+import { CHECK_AFTER_DISCONNECT_MS, CHECK_TICK_MS, isCheckDue } from './src/update/updatePlan';
 
 // Define the settings that our plugin will store.
 interface HwysDnDToolsSettings {
@@ -79,6 +80,9 @@ export default class HwysDnDToolsPlugin extends Plugin {
                 this.registerInterval(window.setTimeout(() => this.checkForUpdates(true), 5000));
             });
         }
+        // Obsidian can stay open for days (laptop asleep): look at the clock every 15 minutes and
+        // check every 6 hours, only while the bridge is off. The rule is isCheckDue (tested).
+        this.registerInterval(window.setInterval(() => this.backgroundUpdateCheck(), CHECK_TICK_MS));
 
         this.addCommand({
             id: 'insert-caravan-status',
@@ -300,6 +304,12 @@ export default class HwysDnDToolsPlugin extends Plugin {
                         this.saveSettings();
                     }
                     this.refreshPaneButtons();
+                    // An update that waited for combat to end: try again a minute after disconnecting.
+                    if (!connected && this.settings.autoUpdate && this.updater.waitingVersion) {
+                        this.registerInterval(window.setTimeout(() => {
+                            if (!this.bridgeManager?.isConnected) this.checkForUpdates(true);
+                        }, CHECK_AFTER_DISCONNECT_MS));
+                    }
                 };
                 this.bridgeManager.onNewEncounter = () => this.startTrackerForNewEncounter();
 
@@ -371,6 +381,16 @@ export default class HwysDnDToolsPlugin extends Plugin {
         }
 
         this.addSettingTab(new HwysDnDToolsSettingTab(this.app, this));
+    }
+
+    private backgroundUpdateCheck(): void {
+        const due = isCheckDue({
+            now: Date.now(),
+            lastCheckAt: this.updater.lastCheckAt,
+            autoUpdate: this.settings.autoUpdate,
+            bridgeConnected: this.bridgeManager?.isConnected ?? false,
+        });
+        if (due) this.checkForUpdates(true);
     }
 
     async checkForUpdates(quiet: boolean): Promise<string> {
@@ -985,7 +1005,7 @@ class HwysDnDToolsSettingTab extends PluginSettingTab {
 
         new Setting(containerEl)
             .setName('Automatic updates')
-            .setDesc('At startup, install a newer release from GitHub by itself (no BRAT needed). Never while the bridge is connected. Turn off in a vault with test builds.')
+            .setDesc('Install a newer release from GitHub by itself (no BRAT needed): at startup, every 6 hours while Obsidian is open, and right after the bridge disconnects if an update was waiting. Never while the bridge is connected. Turn off in a vault with test builds.')
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.autoUpdate)
                 .onChange(async (value) => {

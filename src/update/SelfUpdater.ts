@@ -1,7 +1,7 @@
 // Self-update from the GitHub releases (replaces BRAT). Rules are in updatePlan.ts (tested);
 // this file only talks to GitHub, writes the plugin folder and reloads the plugin.
 import { App, Notice, PluginManifest, requestUrl } from 'obsidian';
-import { checkDownload, installedVersion, LatestRelease, planUpdate, UPDATE_REPO } from './updatePlan';
+import { checkDownload, installedVersion, LatestRelease, planUpdate, UPDATE_REPO, waitMessage } from './updatePlan';
 
 // Survives plugin reloads, cleared when Obsidian restarts: versions installed this session.
 const INSTALLED_KEY = 'highway-dnd-tools:installed-this-session';
@@ -13,6 +13,10 @@ export interface UpdateResult {
 
 export class SelfUpdater {
     private running = false;
+    /** When the last check started (any kind), for the 6-hour background check. */
+    lastCheckAt: number | null = null;
+    /** A newer version that had to wait for the bridge; checked again when the DM disconnects. */
+    waitingVersion: string | null = null;
 
     constructor(
         private app: App,
@@ -24,6 +28,7 @@ export class SelfUpdater {
     async check(quiet: boolean): Promise<UpdateResult> {
         if (this.running) return { latest: null, message: 'An update check is already running.' };
         this.running = true;
+        this.lastCheckAt = Date.now();
         try {
             const result = await this.run();
             if (!quiet || result.notify) new Notice(`Highway DnD Tools: ${result.message}`, 8000);
@@ -57,6 +62,7 @@ export class SelfUpdater {
             bridgeConnected: this.isBridgeConnected(),
             alreadyInstalled: this.installedThisSession(),
         });
+        this.waitingVersion = plan.action === 'wait' ? plan.version : null;
         if (plan.action === 'none') return { latest, message: plan.reason, notify: false };
         if (plan.action === 'wait') return { latest, message: plan.reason, notify: true };
 
@@ -77,9 +83,10 @@ export class SelfUpdater {
         });
         if (problem) return { latest, message: `${problem} The plugin is unchanged.`, notify: true };
 
-        // The DM may have connected during the download: then leave it for the next start.
+        // The DM may have connected during the download: then leave it until the bridge is off.
         if (this.isBridgeConnected()) {
-            return { latest, message: `Version ${plan.version} is available. It installs at the next start (not during combat).`, notify: true };
+            this.waitingVersion = plan.version;
+            return { latest, message: waitMessage(plan.version), notify: true };
         }
 
         await this.install(downloaded);

@@ -73,6 +73,45 @@ describe('planUpdate', () => {
     });
 });
 
+describe('isCheckDue (background check, Obsidian open for days)', () => {
+    const H = 60 * 60 * 1000;
+    const due = (o) => U.isCheckDue({ now: 100 * H, lastCheckAt: 90 * H, autoUpdate: true, bridgeConnected: false, ...o });
+
+    it('checks every 6 hours by the clock, so a laptop that slept checks on waking', () => {
+        assert.equal(due({ lastCheckAt: 95 * H }), false);
+        assert.equal(due({ lastCheckAt: 94 * H }), true);
+        assert.equal(due({ lastCheckAt: 30 * H }), true); // days of sleep
+    });
+
+    it('checks when there was no check yet', () => {
+        assert.equal(due({ lastCheckAt: null }), true);
+    });
+
+    it('never while the bridge is connected (never mid-combat)', () => {
+        assert.equal(due({ lastCheckAt: null, bridgeConnected: true }), false);
+        assert.equal(due({ bridgeConnected: true }), false);
+    });
+
+    it('never when automatic updates are off', () => {
+        assert.equal(due({ lastCheckAt: null, autoUpdate: false }), false);
+    });
+
+    it('checks when the clock went back', () => {
+        assert.equal(due({ lastCheckAt: 120 * H }), true);
+    });
+
+    it('the tick is much shorter than the check interval', () => {
+        assert.ok(U.CHECK_TICK_MS * 4 <= U.CHECK_EVERY_MS);
+    });
+});
+
+describe('wait message', () => {
+    it('says it installs once the bridge is off, not at the next start', () => {
+        const plan = U.planUpdate({ installed: '0.8.0', release: release('0.9.0'), bridgeConnected: true });
+        assert.match(plan.reason, /bridge is disconnected/);
+    });
+});
+
 describe('installedVersion and the reload loop (07-12-2026)', () => {
     it('trusts the manifest on disk when it is newer than the running one', () => {
         assert.equal(U.installedVersion('0.9.1', '0.9.2'), '0.9.2');
