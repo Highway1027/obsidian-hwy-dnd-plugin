@@ -3,7 +3,8 @@
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
 Sitting L: L3 and L4 ready (0.9.3 released 07-12-2026, fixes the crash and the update loop).
 
-Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
+Automated checks: npm test (pure rules in tests/; last run 07-12-2026: 101 passed) and the
+bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
 Rules: last section.
 

@@ -2,6 +2,13 @@
 
 Short log for troubleshooting. Newest first, 3 to 6 lines per session; details in commit messages. Earlier plugin history is in the webapp repo, git tag `ai-prompting-legacy` (`.AI_PROMPTING/SESSION_HISTORY.md`).
 
+## 07-12-2026 - Self-update test releases (0.9.1-0.9.3)
+
+- 0.9.1 (no code changes) to test the self-update: download and reload worked, then the reloaded plugin crashed in the bridge button: the IT pane was a deferred view (no `contentEl`). The crash stopped the plugin and so the updater. 0.9.2: deferred panes skipped, bridge setup and button refresh wrapped in try/catch.
+- 0.9.2 then reinstalled itself every ~20 s: `disablePlugin`/`enablePlugin` keeps the manifest Obsidian read at startup. 0.9.3: installed version = newest of running and on-disk manifest, no version installed twice per session (sessionStorage), `app.plugins.loadManifests()` before the reload.
+- Gotchas: right after a release, GitHub's download URL can answer "Not Found" for a minute (the updater then changes nothing). Always test an updater change with a real next release before a game.
+- Verified by Claude: Tim's running Obsidian installed 0.9.3 itself at 08:18 and stopped writing files. Not seen: plugin loaded on 0.9.3, DM's PC (sitting L3/L4). 101 tests.
+
 ## 05-12-2026 - Self-update instead of BRAT (0.9.0)
 
 - BRAT once failed to update the DM's plugin before a live session. The plugin now checks the GitHub releases API at startup, downloads and checks the files, writes them and reloads itself (`src/update/`). Never while the bridge is connected; never to an older or equal version, so dev builds in the vault stay. Switch and "Check now" in settings.
@@ -106,11 +113,3 @@ Short log for troubleshooting. Newest first, 3 to 6 lines per session; details i
 - Fake 1000/999 initiatives replaced: IT gets the real value plus `manualOrder` = webapp position (`ordering.ts`; IT 13.0.17+ sorts initiative, then manualOrder). IT doesn't save manualOrder, so it is reapplied on every webapp change. Old fake values are still ignored.
 - With real numbers, monster initiative edits in IT now sync to the webapp; the bridge then writes `sortIndex` itself with a copy of the webapp sort. Player initiative edits in IT are put back (webapp owns PCs).
 - PCs added from the webapp show by first name in IT unless another PC shares it (`itNameFor`); lookup by first name via `findCreatureFor`. New test file `tests/bridgeRules.test.mjs` (30 tests total).
-
-## 28-09-2026 - Agent setup
-
-- Replaced the sample-plugin `AGENTS.md` with project rules; added `CLAUDE.md`, `docs/STATUS.md`, this log, the `plugin-release` skill and Antigravity files. Test plans moved here from the webapp.
-
-## 27-09-2026 - Bridge 0.5.0
-
-- Reconnect mid-combat no longer duplicates players (link pass on connect); IT players auto-linked to campaign PCs; creatures addressed by IT id; new-encounter and tracker-close detection; tracker `ownerUid`. Matching logic moved to pure `linking.ts` with tests.
