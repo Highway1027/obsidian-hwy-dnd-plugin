@@ -1,7 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
-Sitting L: L3 and L4 ready (0.9.2 released 07-12-2026, fixes the crash after the update).
+Sitting L: L3 and L4 ready (0.9.3 released 07-12-2026, fixes the crash and the update loop).
 
 Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
@@ -45,21 +45,24 @@ Before you start:
 ## Sitting L: self-update instead of BRAT (about 10 min, on both PCs)
 
 Before you start:
-- Your PC: the plugin loads and Settings > Highway DnD Tools shows Version 0.9.1.
+- Your PC: restart Obsidian once if it still shows "updated to 0.9.2" over and over.
 - DM's PC: if the plugin fails to load (0.9.1 crash), copy main.js, manifest.json and
-  styles.css from the GitHub release 0.9.2 into .obsidian/plugins/highway-dnd-tools/ once.
+  styles.css from the GitHub release 0.9.3 into .obsidian/plugins/highway-dnd-tools/ once.
   Then skip L4 there.
 
 - [ ] L3 Your PC: restart Obsidian, wait 10 seconds.
-      -> A notice "Highway DnD Tools updated to 0.9.2. Reloading the plugin".
-      -> The plugin stays loaded; Settings shows Version 0.9.2, no second restart.
+      -> At most one notice "Highway DnD Tools updated to 0.9.3. Reloading the plugin".
+      -> The plugin stays loaded; Settings shows Version 0.9.3, no second restart.
+      -> Settings > Check now says "Up to date (0.9.3)".
       -> The bridge button shows in the IT pane (click the pane if it was in the background).
 
 - [ ] L4 DM's PC (if it still loads 0.9.0 or 0.9.1): restart Obsidian, wait 10 seconds.
-      -> The DM's settings show 0.9.2.
+      -> The DM's settings show 0.9.3, and the notice came only once.
 
 ## Results so far
 
+- 07-12-2026: L3 on 0.9.2: update loop (0.9.2 reinstalled every ~20 s, old manifest in
+  Obsidian's memory). Fixed in 0.9.3.
 - 07-12-2026: L3 on 0.9.1 failed: the update itself worked, but the reloaded plugin crashed
   (IT pane not loaded yet, bridge button). Fixed in 0.9.2; a bridge error can no longer stop
   the plugin and the updater from loading.

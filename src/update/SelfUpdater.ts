@@ -1,7 +1,10 @@
 // Self-update from the GitHub releases (replaces BRAT). Rules are in updatePlan.ts (tested);
 // this file only talks to GitHub, writes the plugin folder and reloads the plugin.
 import { App, Notice, PluginManifest, requestUrl } from 'obsidian';
-import { checkDownload, LatestRelease, planUpdate, UPDATE_REPO } from './updatePlan';
+import { checkDownload, installedVersion, LatestRelease, planUpdate, UPDATE_REPO } from './updatePlan';
+
+// Survives plugin reloads, cleared when Obsidian restarts: versions installed this session.
+const INSTALLED_KEY = 'highway-dnd-tools:installed-this-session';
 
 export interface UpdateResult {
     latest: string | null;
@@ -47,7 +50,13 @@ export class SelfUpdater {
         const release = response.json as LatestRelease;
         const latest = release?.tag_name ?? null;
 
-        const plan = planUpdate({ installed: this.manifest.version, release, bridgeConnected: this.isBridgeConnected() });
+        const installed = installedVersion(this.manifest.version, await this.versionOnDisk());
+        const plan = planUpdate({
+            installed,
+            release,
+            bridgeConnected: this.isBridgeConnected(),
+            alreadyInstalled: this.installedThisSession(),
+        });
         if (plan.action === 'none') return { latest, message: plan.reason, notify: false };
         if (plan.action === 'wait') return { latest, message: plan.reason, notify: true };
 
@@ -74,15 +83,43 @@ export class SelfUpdater {
         }
 
         await this.install(downloaded);
+        this.rememberInstalled(plan.version);
         new Notice(`Highway DnD Tools updated to ${plan.version}. Reloading the plugin…`, 8000);
         await this.reloadSelf();
         return { latest, message: `Updated to ${plan.version}.`, notify: false };
     }
 
+    private get pluginDir(): string {
+        return this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+    }
+
+    private async versionOnDisk(): Promise<string | null> {
+        try {
+            const text = await this.app.vault.adapter.read(`${this.pluginDir}/manifest.json`);
+            return JSON.parse(text)?.version ?? null;
+        } catch {
+            return null;
+        }
+    }
+
+    private installedThisSession(): string[] {
+        try {
+            return JSON.parse(window.sessionStorage.getItem(INSTALLED_KEY) ?? '[]');
+        } catch {
+            return [];
+        }
+    }
+
+    private rememberInstalled(version: string): void {
+        try {
+            window.sessionStorage.setItem(INSTALLED_KEY, JSON.stringify([...this.installedThisSession(), version]));
+        } catch { /* no session storage: the version on disk still stops a loop */ }
+    }
+
     /** Writes the files, manifest.json last. If a write fails, the old files are put back. */
     private async install(files: Map<string, string>): Promise<void> {
         const adapter = this.app.vault.adapter;
-        const dir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+        const dir = this.pluginDir;
         const order = ['styles.css', 'main.js', 'manifest.json'].filter((name) => files.has(name));
 
         const backup = new Map<string, string | null>();
@@ -119,6 +156,8 @@ export class SelfUpdater {
         // Outside the current call stack: disabling unloads this very plugin.
         window.setTimeout(async () => {
             try {
+                // Re-read manifest.json from disk, or the reloaded plugin gets the old version.
+                if (typeof plugins.loadManifests === 'function') await plugins.loadManifests();
                 await plugins.disablePlugin(id);
                 await plugins.enablePlugin(id);
             } catch (error) {
