@@ -100,6 +100,29 @@ describe('isCheckDue (background check, Obsidian open for days)', () => {
         assert.equal(due({ lastCheckAt: 120 * H }), true);
     });
 
+    // 09-12-2026 is a Wednesday. Local time, like the plugin.
+    const at = (day, h, m = 0) => new Date(2026, 11, day, h, m).getTime();
+
+    it('always checks at Wednesday 19:30, game night (20:15)', () => {
+        const base = { autoUpdate: true, bridgeConnected: false };
+        // Checked at 17:00: the 6 hours are not over at 19:35, but game night wins.
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 35), lastCheckAt: at(9, 17) }), true);
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 25), lastCheckAt: at(9, 17) }), false);
+        // Once checked after 19:30, no second check before the 6 hours are over.
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 50), lastCheckAt: at(9, 19, 35) }), false);
+        // Never while connected, also on game night.
+        assert.equal(U.isCheckDue({ ...base, bridgeConnected: true, now: at(9, 19, 35), lastCheckAt: at(9, 17) }), false);
+        // Other days: the 6-hour rule only.
+        assert.equal(U.isCheckDue({ ...base, now: at(10, 19, 35), lastCheckAt: at(10, 17) }), false);
+    });
+
+    it('lastWeeklyMoment finds the latest Wednesday 19:30', () => {
+        assert.equal(U.lastWeeklyMoment(at(9, 19, 30)), at(9, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(9, 19, 29)), at(2, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(12, 10)), at(9, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(7, 10)), at(2, 19, 30));
+    });
+
     it('the tick is much shorter than the check interval', () => {
         assert.ok(U.CHECK_TICK_MS * 4 <= U.CHECK_EVERY_MS);
     });

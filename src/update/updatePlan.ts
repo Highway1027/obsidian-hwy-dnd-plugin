@@ -95,9 +95,21 @@ export function waitMessage(version: string): string {
     return `Version ${version} is available. It installs once the bridge is disconnected (not during combat).`;
 }
 
-/** Background checks: the clock is looked at every 15 minutes, a check is done every 6 hours. */
+/** Background checks: the clock is looked at every 5 minutes, a check is done every 6 hours. */
 export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-export const CHECK_TICK_MS = 15 * 60 * 1000;
+export const CHECK_TICK_MS = 5 * 60 * 1000;
+
+/** Game night is Wednesday 20:15: always check at Wednesday 19:30 (local time), a last update window. */
+export const GAME_NIGHT_CHECK = { weekday: 3, hour: 19, minute: 30 }; // 0 = Sunday
+
+/** The most recent moment (local time) at or before now that falls on the weekly check time. */
+export function lastWeeklyMoment(now: number, at = GAME_NIGHT_CHECK): number {
+    const d = new Date(now);
+    d.setHours(at.hour, at.minute, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() - at.weekday + 7) % 7));
+    if (d.getTime() > now) d.setDate(d.getDate() - 7);
+    return d.getTime();
+}
 /** After the DM disconnects, a waiting update is checked again this much later. */
 export const CHECK_AFTER_DISCONNECT_MS = 60 * 1000;
 
@@ -116,6 +128,7 @@ export function isCheckDue(input: {
     if (!autoUpdate || bridgeConnected) return false;
     if (lastCheckAt === null) return true;
     if (now < lastCheckAt) return true; // the clock went back: don't wait for it to catch up
+    if (lastCheckAt < lastWeeklyMoment(now)) return true; // Wednesday 19:30 passed since the last check
     return now - lastCheckAt >= CHECK_EVERY_MS;
 }
 

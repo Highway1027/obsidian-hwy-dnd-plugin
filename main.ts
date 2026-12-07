@@ -80,8 +80,8 @@ export default class HwysDnDToolsPlugin extends Plugin {
                 this.registerInterval(window.setTimeout(() => this.checkForUpdates(true), 5000));
             });
         }
-        // Obsidian can stay open for days (laptop asleep): look at the clock every 15 minutes and
-        // check every 6 hours, only while the bridge is off. The rule is isCheckDue (tested).
+        // Obsidian can stay open for days (laptop asleep): look at the clock every 5 minutes and
+        // check every 6 hours and on Wednesday 19:30 (game night), only while the bridge is off. Rule: isCheckDue (tested).
         this.registerInterval(window.setInterval(() => this.backgroundUpdateCheck(), CHECK_TICK_MS));
 
         this.addCommand({
@@ -1005,7 +1005,7 @@ class HwysDnDToolsSettingTab extends PluginSettingTab {
 
         new Setting(containerEl)
             .setName('Automatic updates')
-            .setDesc('Install a newer release from GitHub by itself (no BRAT needed): at startup, every 6 hours while Obsidian is open, and right after the bridge disconnects if an update was waiting. Never while the bridge is connected. Turn off in a vault with test builds.')
+            .setDesc('Install a newer release from GitHub by itself (no BRAT needed): at startup, every 6 hours while Obsidian is open, on Wednesday 19:30 before game night, and right after the bridge disconnects if an update was waiting. Never while the bridge is connected. Turn off in a vault with test builds.')
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.autoUpdate)
                 .onChange(async (value) => {
