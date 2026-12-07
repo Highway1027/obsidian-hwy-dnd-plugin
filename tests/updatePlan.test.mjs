@@ -73,6 +73,29 @@ describe('planUpdate', () => {
     });
 });
 
+describe('installedVersion and the reload loop (07-12-2026)', () => {
+    it('trusts the manifest on disk when it is newer than the running one', () => {
+        assert.equal(U.installedVersion('0.9.1', '0.9.2'), '0.9.2');
+    });
+
+    it('keeps the running version when the disk has none, an older one or junk', () => {
+        assert.equal(U.installedVersion('0.9.2', null), '0.9.2');
+        assert.equal(U.installedVersion('0.9.2', '0.9.1'), '0.9.2');
+        assert.equal(U.installedVersion('0.9.2', 'oops'), '0.9.2');
+    });
+
+    it('does not reinstall a release that is already on disk', () => {
+        const installed = U.installedVersion('0.9.1', '0.9.2');
+        assert.equal(U.planUpdate({ installed, release: release('0.9.2'), bridgeConnected: false }).action, 'none');
+    });
+
+    it('never installs the same version twice in one Obsidian session', () => {
+        const plan = U.planUpdate({ installed: '0.9.1', release: release('0.9.2'), bridgeConnected: false, alreadyInstalled: ['0.9.2'] });
+        assert.equal(plan.action, 'none');
+        assert.match(plan.reason, /Restart Obsidian/);
+    });
+});
+
 describe('checkDownload', () => {
     const mainJs = 'var x = 1;\n'.repeat(200) + 'module.exports = __toCommonJS(main_exports);';
     const manifest = (id, version) => JSON.stringify({ id, version });

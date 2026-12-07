@@ -42,13 +42,27 @@ export function compareVersions(a: string, b: string): number | null {
 }
 
 /**
+ * The version that is really installed: the newest of the running code's manifest and the
+ * manifest.json on disk. After a reload Obsidian can hand the plugin its old manifest from
+ * memory; trusting only that made 0.9.1 -> 0.9.2 reinstall itself in a loop (07-12-2026).
+ */
+export function installedVersion(running: string, onDisk: string | null): string {
+    if (!onDisk) return running;
+    const diff = compareVersions(onDisk, running);
+    return diff !== null && diff > 0 ? (parseVersion(onDisk)!.join('.')) : running;
+}
+
+/**
  * What to do with the latest GitHub release.
+ * alreadyInstalled: versions this plugin installed since Obsidian started (never install one twice
+ * in a session: a second time means the reload did not pick it up, and only a restart helps).
  * Never older or equal versions (a dev build in the vault stays), never while the bridge is connected.
  */
 export function planUpdate(input: {
     installed: string;
     release: LatestRelease | null;
     bridgeConnected: boolean;
+    alreadyInstalled?: string[];
 }): UpdatePlan {
     const { installed, release, bridgeConnected } = input;
     if (!release) return { action: 'none', reason: 'No release found.' };
@@ -59,6 +73,9 @@ export function planUpdate(input: {
     if (diff <= 0) return { action: 'none', reason: `Up to date (${installed}).` };
 
     const version = parseVersion(release.tag_name)!.join('.');
+    if ((input.alreadyInstalled ?? []).some((v) => compareVersions(v, version) === 0)) {
+        return { action: 'none', reason: `Version ${version} is installed. Restart Obsidian to use it.` };
+    }
     const files: { name: string; url: string }[] = [];
     for (const name of [...REQUIRED_FILES, ...OPTIONAL_FILES]) {
         const asset = release.assets?.find((a) => a.name === name);
