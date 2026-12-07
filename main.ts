@@ -268,99 +268,106 @@ export default class HwysDnDToolsPlugin extends Plugin {
 
         // Command: Share Initiative to Webapp (Initiative Bridge)
         if (this.settings.enableInitiativeBridge) {
-            this.bridgeManager = new InitiativeBridgeManager(this.app);
+            // A bridge problem must never stop the plugin (and so the self-update) from loading.
+            try {
+                this.bridgeManager = new InitiativeBridgeManager(this.app);
 
-            // Status bar indicator
-            this.statusBarEl = this.addStatusBarItem();
-            this.statusBarEl.setText('🔴 Bridge: Off');
-            this.statusBarEl.style.cursor = 'pointer';
-            this.statusBarEl.addEventListener('click', () => {
-                if (this.bridgeManager?.isConnected) {
-                    this.bridgeManager.disconnect();
-                } else {
-                    this.openShareModal();
-                }
-            });
-
-            // Wire up status change callback
-            this.bridgeManager.onStatusChange = (connected, info) => {
-                if (this.statusBarEl) {
-                    this.statusBarEl.setText(
-                        connected
-                            ? `🟢 Bridge: ${this.bridgeManager?.trackerName || 'Connected'}`
-                            : '🔴 Bridge: Off'
-                    );
-                }
-                // Remember the tracker for the one-click reconnect (never the self-test's test copy).
-                if (connected && info?.trackerId && info.caravanId !== this.settings.selfTestCaravanId) {
-                    this.settings.lastTrackerId = info.trackerId;
-                    this.settings.lastTrackerConnectedAt = Date.now();
-                    this.saveSettings();
-                }
-                this.refreshPaneButtons();
-            };
-            this.bridgeManager.onNewEncounter = () => this.startTrackerForNewEncounter();
-
-            // Bridge button in the header of IT's tracker pane
-            this.paneButtons = new TrackerPaneButtons(this.app, () => this.onPaneButtonClick());
-            this.registerEvent(this.app.workspace.on('layout-change', () => this.refreshPaneButtons()));
-            this.app.workspace.onLayoutReady(() => this.refreshPaneButtons());
-
-            // Register sidebar view
-            this.registerView(
-                BRIDGE_STATUS_VIEW_TYPE,
-                (leaf) => {
-                    const view = new BridgeStatusView(leaf);
-                    if (this.bridgeManager) {
-                        view.setBridgeManager(this.bridgeManager);
-                    }
-                    view.setCallbacks(
-                        () => this.openShareModal(),
-                        () => this.bridgeManager?.disconnect(),
-                    );
-                    return view;
-                }
-            );
-
-            // Ribbon icon
-            this.addRibbonIcon('swords', 'Initiative Bridge', () => {
-                if (this.bridgeManager?.isConnected) {
-                    this.toggleBridgeSidebar();
-                } else {
-                    this.openShareModal();
-                }
-            });
-
-            // Commands
-            this.addCommand({
-                id: 'share-initiative',
-                name: 'Share Initiative to Webapp',
-                callback: () => this.openShareModal(),
-            });
-
-            this.addCommand({
-                id: 'disconnect-initiative',
-                name: 'Disconnect Initiative Bridge',
-                callback: async () => {
+                // Status bar indicator
+                this.statusBarEl = this.addStatusBarItem();
+                this.statusBarEl.setText('🔴 Bridge: Off');
+                this.statusBarEl.style.cursor = 'pointer';
+                this.statusBarEl.addEventListener('click', () => {
                     if (this.bridgeManager?.isConnected) {
-                        await this.bridgeManager.disconnect();
+                        this.bridgeManager.disconnect();
                     } else {
-                        new Notice('Initiative Bridge is not connected.');
+                        this.openShareModal();
                     }
-                }
-            });
+                });
 
-            this.addCommand({
-                id: 'toggle-bridge-sidebar',
-                name: 'Toggle Bridge Status Panel',
-                callback: () => this.toggleBridgeSidebar(),
-            });
+                // Wire up status change callback
+                this.bridgeManager.onStatusChange = (connected, info) => {
+                    if (this.statusBarEl) {
+                        this.statusBarEl.setText(
+                            connected
+                                ? `🟢 Bridge: ${this.bridgeManager?.trackerName || 'Connected'}`
+                                : '🔴 Bridge: Off'
+                        );
+                    }
+                    // Remember the tracker for the one-click reconnect (never the self-test's test copy).
+                    if (connected && info?.trackerId && info.caravanId !== this.settings.selfTestCaravanId) {
+                        this.settings.lastTrackerId = info.trackerId;
+                        this.settings.lastTrackerConnectedAt = Date.now();
+                        this.saveSettings();
+                    }
+                    this.refreshPaneButtons();
+                };
+                this.bridgeManager.onNewEncounter = () => this.startTrackerForNewEncounter();
 
-            this.addCommand({
-                id: 'run-bridge-self-test',
-                name: 'Run bridge self-test (test campaign)',
-                callback: () => this.runBridgeSelfTest(),
-            });
+                // Bridge button in the header of IT's tracker pane
+                this.paneButtons = new TrackerPaneButtons(this.app, () => this.onPaneButtonClick());
+                this.registerEvent(this.app.workspace.on('layout-change', () => this.refreshPaneButtons()));
+                this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.refreshPaneButtons()));
+                this.app.workspace.onLayoutReady(() => this.refreshPaneButtons());
+
+                // Register sidebar view
+                this.registerView(
+                    BRIDGE_STATUS_VIEW_TYPE,
+                    (leaf) => {
+                        const view = new BridgeStatusView(leaf);
+                        if (this.bridgeManager) {
+                            view.setBridgeManager(this.bridgeManager);
+                        }
+                        view.setCallbacks(
+                            () => this.openShareModal(),
+                            () => this.bridgeManager?.disconnect(),
+                        );
+                        return view;
+                    }
+                );
+
+                // Ribbon icon
+                this.addRibbonIcon('swords', 'Initiative Bridge', () => {
+                    if (this.bridgeManager?.isConnected) {
+                        this.toggleBridgeSidebar();
+                    } else {
+                        this.openShareModal();
+                    }
+                });
+
+                // Commands
+                this.addCommand({
+                    id: 'share-initiative',
+                    name: 'Share Initiative to Webapp',
+                    callback: () => this.openShareModal(),
+                });
+
+                this.addCommand({
+                    id: 'disconnect-initiative',
+                    name: 'Disconnect Initiative Bridge',
+                    callback: async () => {
+                        if (this.bridgeManager?.isConnected) {
+                            await this.bridgeManager.disconnect();
+                        } else {
+                            new Notice('Initiative Bridge is not connected.');
+                        }
+                    }
+                });
+
+                this.addCommand({
+                    id: 'toggle-bridge-sidebar',
+                    name: 'Toggle Bridge Status Panel',
+                    callback: () => this.toggleBridgeSidebar(),
+                });
+
+                this.addCommand({
+                    id: 'run-bridge-self-test',
+                    name: 'Run bridge self-test (test campaign)',
+                    callback: () => this.runBridgeSelfTest(),
+                });
+            } catch (error) {
+                console.error('[Bridge] setup failed', error);
+                new Notice('Highway DnD Tools: the initiative bridge could not start. See the console (Ctrl+Shift+I).', 10000);
+            }
         }
 
         this.addSettingTab(new HwysDnDToolsSettingTab(this.app, this));
@@ -373,10 +380,15 @@ export default class HwysDnDToolsPlugin extends Plugin {
     }
 
     private refreshPaneButtons(): void {
-        this.paneButtons?.refresh({
-            connected: this.bridgeManager?.isConnected ?? false,
-            trackerName: this.bridgeManager?.trackerName ?? null,
-        });
+        // A button problem must never stop the plugin (and so the self-update) from loading.
+        try {
+            this.paneButtons?.refresh({
+                connected: this.bridgeManager?.isConnected ?? false,
+                trackerName: this.bridgeManager?.trackerName ?? null,
+            });
+        } catch (error) {
+            console.error('[Bridge] pane button refresh failed', error);
+        }
     }
 
     /** Connected: show the status panel. Off: reconnect to the last tracker, or open the connect window. */
