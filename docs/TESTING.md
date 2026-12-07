@@ -61,6 +61,8 @@ Before you start:
 
 ## Results so far
 
+- 07-12-2026: 0.9.3 released; Tim's running Obsidian installed it by itself at 08:18 and the
+  loop stopped (no more file writes, checked by Claude). Plugin loading not seen yet: L3.
 - 07-12-2026: L3 on 0.9.2: update loop (0.9.2 reinstalled every ~20 s, old manifest in
   Obsidian's memory). Fixed in 0.9.3.
 - 07-12-2026: L3 on 0.9.1 failed: the update itself worked, but the reloaded plugin crashed
