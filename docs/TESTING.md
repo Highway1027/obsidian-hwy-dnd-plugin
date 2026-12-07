@@ -1,7 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
-Sitting L: L3 and L4 ready (0.9.1 released 07-12-2026 to test the self-update).
+Sitting L: L3 and L4 ready (0.9.2 released 07-12-2026, fixes the crash after the update).
 
 Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
@@ -45,17 +45,24 @@ Before you start:
 ## Sitting L: self-update instead of BRAT (about 10 min, on both PCs)
 
 Before you start:
-- Settings > Highway DnD Tools shows Version 0.9.0 (do not update by hand).
+- Your PC: the plugin loads and Settings > Highway DnD Tools shows Version 0.9.1.
+- DM's PC: if the plugin fails to load (0.9.1 crash), copy main.js, manifest.json and
+  styles.css from the GitHub release 0.9.2 into .obsidian/plugins/highway-dnd-tools/ once.
+  Then skip L4 there.
 
-- [ ] L3 Restart Obsidian, wait 10 seconds.
-      -> A notice "Highway DnD Tools updated to 0.9.1. Reloading the plugin".
-      -> Settings shows Version 0.9.1, without restarting Obsidian again.
+- [ ] L3 Your PC: restart Obsidian, wait 10 seconds.
+      -> A notice "Highway DnD Tools updated to 0.9.2. Reloading the plugin".
+      -> The plugin stays loaded; Settings shows Version 0.9.2, no second restart.
+      -> The bridge button shows in the IT pane (click the pane if it was in the background).
 
-- [ ] L4 Same on the DM's PC, after L3.
-      -> The DM's settings show 0.9.1.
+- [ ] L4 DM's PC (if it still loads 0.9.0 or 0.9.1): restart Obsidian, wait 10 seconds.
+      -> The DM's settings show 0.9.2.
 
 ## Results so far
 
+- 07-12-2026: L3 on 0.9.1 failed: the update itself worked, but the reloaded plugin crashed
+  (IT pane not loaded yet, bridge button). Fixed in 0.9.2; a bridge error can no longer stop
+  the plugin and the updater from loading.
 - 07-12-2026: L1 and L2 passed (0.9.0 says "Up to date", removed from BRAT, plugin still on).
 
 - 21-10-2026: self-test built (on `develop`, not released). It checks old steps A1-A5, B1-B4, C1-C4, D1-D5 and E5 by itself.
