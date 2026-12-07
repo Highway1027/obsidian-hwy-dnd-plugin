@@ -1,7 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
-Sitting L: L3 and L4 ready (0.9.3 released 07-12-2026, fixes the crash and the update loop).
+Sitting L: L3 and L4 ready (0.9.4 released 07-12-2026: 0.9.3's fixes plus background checks).
 
 Automated checks: npm test (pure rules in tests/; last run 07-12-2026: 110 passed) and the
 bridge self-test in Obsidian
@@ -46,24 +46,24 @@ Before you start:
 ## Sitting L: self-update instead of BRAT (about 10 min, on both PCs)
 
 Before you start:
-- Your PC: restart Obsidian once if it still shows "updated to 0.9.2" over and over.
+- Build: release 0.9.4 (07-12-2026). 0.9.3 only checks at startup, so a restart is needed.
 - DM's PC: if the plugin fails to load (0.9.1 crash), copy main.js, manifest.json and
-  styles.css from the GitHub release 0.9.3 into .obsidian/plugins/highway-dnd-tools/ once.
+  styles.css from the GitHub release 0.9.4 into .obsidian/plugins/highway-dnd-tools/ once.
   Then skip L4 there.
 
 - [ ] L3 Your PC: restart Obsidian, wait 10 seconds.
-      -> At most one notice "Highway DnD Tools updated to 0.9.3. Reloading the plugin".
-      -> The plugin stays loaded; Settings shows Version 0.9.3, no second restart.
-      -> Settings > Check now says "Up to date (0.9.3)".
+      -> At most one notice "Highway DnD Tools updated to 0.9.4. Reloading the plugin".
+      -> The plugin stays loaded; Settings shows Version 0.9.4, no second restart.
+      -> Settings > Check now says "Up to date (0.9.4)".
       -> The bridge button shows in the IT pane (click the pane if it was in the background).
 
-- [ ] L4 DM's PC (if it still loads 0.9.0 or 0.9.1): restart Obsidian, wait 10 seconds.
-      -> The DM's settings show 0.9.3, and the notice came only once.
+- [ ] L4 DM's PC (if it still loads 0.9.0-0.9.3): restart Obsidian, wait 10 seconds.
+      -> The DM's settings show 0.9.4, and the notice came only once.
 
 ## Sitting M: background update (about 5 min, spread over a day)
 
-Not ready yet: needs 0.9.4 (has the background check) running, and then a newer release
-(0.9.5 or later). Claude says when; until then nothing to do.
+Not ready yet: needs 0.9.4 (released 07-12-2026, has the background check) running on both
+PCs (sitting L), and then a newer release (0.9.5 or later). Claude says when; until then nothing to do.
 
 Before you start:
 - Settings shows Version 0.9.4 or newer, "Automatic updates" on.

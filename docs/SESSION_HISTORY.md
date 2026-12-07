@@ -2,6 +2,12 @@
 
 Short log for troubleshooting. Newest first, 3 to 6 lines per session; details in commit messages. Earlier plugin history is in the webapp repo, git tag `ai-prompting-legacy` (`.AI_PROMPTING/SESSION_HISTORY.md`).
 
+## 07-12-2026 - Background update checks (0.9.4)
+
+- Obsidian stays open for days (laptop asleep), so startup-only checks missed releases. Now: clock looked at every 5 min, check when 6 h passed, and always at Wednesday 19:30 (game night 20:15). Real clock, not a countdown: timers stop during sleep. Never while the bridge is connected.
+- An update that waited for the bridge is now checked a minute after disconnect (was: next restart).
+- Pure `isCheckDue` and `lastWeeklyMoment` in `updatePlan.ts`; 110 tests. Released 0.9.4. Not seen: a background update in Obsidian (sitting M, needs the next release).
+
 ## 07-12-2026 - Self-update test releases (0.9.1-0.9.3)
 
 - 0.9.1 (no code changes) to test the self-update: download and reload worked, then the reloaded plugin crashed in the bridge button: the IT pane was a deferred view (no `contentEl`). The crash stopped the plugin and so the updater. 0.9.2: deferred panes skipped, bridge setup and button refresh wrapped in try/catch.
