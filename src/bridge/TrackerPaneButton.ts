@@ -35,7 +35,12 @@ export class TrackerPaneButtons {
     /** Add the button to IT panes that don't have one yet and show the bridge state on all. */
     refresh(state: BridgeButtonState): void {
         this.state = state;
-        const views = this.app.workspace.getLeavesOfType(IT_TRACKER_VIEW_TYPE).map(leaf => leaf.view);
+        // A pane Obsidian has not loaded yet (deferred, e.g. a background tab after a plugin reload)
+        // has no content: skip it; it is picked up when it loads (layout or active-leaf change).
+        const views = this.app.workspace.getLeavesOfType(IT_TRACKER_VIEW_TYPE)
+            .filter(leaf => !(leaf as any).isDeferred)
+            .map(leaf => leaf.view)
+            .filter(view => (view as any)?.contentEl instanceof HTMLElement);
 
         // Forget panes that were closed.
         for (const [view, button] of [...this.buttons.entries()]) {
