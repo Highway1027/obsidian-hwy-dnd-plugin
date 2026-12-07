@@ -73,6 +73,68 @@ describe('planUpdate', () => {
     });
 });
 
+describe('isCheckDue (background check, Obsidian open for days)', () => {
+    const H = 60 * 60 * 1000;
+    const due = (o) => U.isCheckDue({ now: 100 * H, lastCheckAt: 90 * H, autoUpdate: true, bridgeConnected: false, ...o });
+
+    it('checks every 6 hours by the clock, so a laptop that slept checks on waking', () => {
+        assert.equal(due({ lastCheckAt: 95 * H }), false);
+        assert.equal(due({ lastCheckAt: 94 * H }), true);
+        assert.equal(due({ lastCheckAt: 30 * H }), true); // days of sleep
+    });
+
+    it('checks when there was no check yet', () => {
+        assert.equal(due({ lastCheckAt: null }), true);
+    });
+
+    it('never while the bridge is connected (never mid-combat)', () => {
+        assert.equal(due({ lastCheckAt: null, bridgeConnected: true }), false);
+        assert.equal(due({ bridgeConnected: true }), false);
+    });
+
+    it('never when automatic updates are off', () => {
+        assert.equal(due({ lastCheckAt: null, autoUpdate: false }), false);
+    });
+
+    it('checks when the clock went back', () => {
+        assert.equal(due({ lastCheckAt: 120 * H }), true);
+    });
+
+    // 09-12-2026 is a Wednesday. Local time, like the plugin.
+    const at = (day, h, m = 0) => new Date(2026, 11, day, h, m).getTime();
+
+    it('always checks at Wednesday 19:30, game night (20:15)', () => {
+        const base = { autoUpdate: true, bridgeConnected: false };
+        // Checked at 17:00: the 6 hours are not over at 19:35, but game night wins.
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 35), lastCheckAt: at(9, 17) }), true);
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 25), lastCheckAt: at(9, 17) }), false);
+        // Once checked after 19:30, no second check before the 6 hours are over.
+        assert.equal(U.isCheckDue({ ...base, now: at(9, 19, 50), lastCheckAt: at(9, 19, 35) }), false);
+        // Never while connected, also on game night.
+        assert.equal(U.isCheckDue({ ...base, bridgeConnected: true, now: at(9, 19, 35), lastCheckAt: at(9, 17) }), false);
+        // Other days: the 6-hour rule only.
+        assert.equal(U.isCheckDue({ ...base, now: at(10, 19, 35), lastCheckAt: at(10, 17) }), false);
+    });
+
+    it('lastWeeklyMoment finds the latest Wednesday 19:30', () => {
+        assert.equal(U.lastWeeklyMoment(at(9, 19, 30)), at(9, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(9, 19, 29)), at(2, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(12, 10)), at(9, 19, 30));
+        assert.equal(U.lastWeeklyMoment(at(7, 10)), at(2, 19, 30));
+    });
+
+    it('the tick is much shorter than the check interval', () => {
+        assert.ok(U.CHECK_TICK_MS * 4 <= U.CHECK_EVERY_MS);
+    });
+});
+
+describe('wait message', () => {
+    it('says it installs once the bridge is off, not at the next start', () => {
+        const plan = U.planUpdate({ installed: '0.8.0', release: release('0.9.0'), bridgeConnected: true });
+        assert.match(plan.reason, /bridge is disconnected/);
+    });
+});
+
 describe('installedVersion and the reload loop (07-12-2026)', () => {
     it('trusts the manifest on disk when it is newer than the running one', () => {
         assert.equal(U.installedVersion('0.9.1', '0.9.2'), '0.9.2');

@@ -3,7 +3,8 @@
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
 Sitting L: L3 and L4 ready (0.9.3 released 07-12-2026, fixes the crash and the update loop).
 
-Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
+Automated checks: npm test (pure rules in tests/; last run 07-12-2026: 110 passed) and the
+bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
 Rules: last section.
 
@@ -59,8 +60,33 @@ Before you start:
 - [ ] L4 DM's PC (if it still loads 0.9.0 or 0.9.1): restart Obsidian, wait 10 seconds.
       -> The DM's settings show 0.9.3, and the notice came only once.
 
+## Sitting M: background update (about 5 min, spread over a day)
+
+Not ready yet: needs 0.9.4 (has the background check) running, and then a newer release
+(0.9.5 or later). Claude says when; until then nothing to do.
+
+Before you start:
+- Settings shows Version 0.9.4 or newer, "Automatic updates" on.
+- Leave Obsidian open (laptop may sleep) while Claude releases the next version.
+
+- [ ] M1 Bridge off. Don't restart Obsidian. Within 6 hours of the last check (at most
+      5 minutes after waking the laptop, if it slept longer):
+      -> One notice "Highway DnD Tools updated to 0.9.x. Reloading the plugin".
+      -> Settings shows the new version.
+
+- [ ] M2 Wednesday: a release came out after 17:00 (Claude can time one), Obsidian open,
+      bridge off at 19:30.
+      -> Between 19:30 and 19:35: the "updated" notice on the DM's PC (and yours).
+
+- [ ] M3 (only if it happens by itself) The DM has the bridge connected when a release comes out
+      and clicks "Check now": the message says it installs once the bridge is disconnected.
+      Disconnect.
+      -> About a minute later: the "updated" notice, never while connected.
+
 ## Results so far
 
+- 07-12-2026: 0.9.3 released; Tim's running Obsidian installed it by itself at 08:18 and the
+  loop stopped (no more file writes, checked by Claude). Plugin loading not seen yet: L3.
 - 07-12-2026: L3 on 0.9.2: update loop (0.9.2 reinstalled every ~20 s, old manifest in
   Obsidian's memory). Fixed in 0.9.3.
 - 07-12-2026: L3 on 0.9.1 failed: the update itself worked, but the reloaded plugin crashed

@@ -28,8 +28,8 @@ Obsidian plugin (id `highway-dnd-tools`) for the DM of Tim's D&D group. Main fea
 | `src/bridge/reconnect.ts` | Pure rule: one-click reconnect only to the last tracker, within 12 hours (tested) |
 | `src/bridge/connectChoices.ts` | Pure helpers for the connect window: tracker order, preselection, labels (tested) |
 | `src/selftest/BridgeSelfTest.ts` | Command "Run bridge self-test": plays webapp and DM in a webapp test copy only (`isTestCopy` + "TEST - " name), writes the note `Bridge self-test.md` |
-| `src/update/updatePlan.ts` | Pure self-update rules: newer release only, never while the bridge is connected, download check (tested) |
-| `src/update/SelfUpdater.ts` | Self-update (replaces BRAT): at startup and via "Check for updates", downloads the latest GitHub release, writes the plugin folder, reloads the plugin |
+| `src/update/updatePlan.ts` | Pure self-update rules: newer release only, never while the bridge is connected, download check, when a background check is due (`isCheckDue`, real clock so sleep counts) (tested) |
+| `src/update/SelfUpdater.ts` | Self-update (replaces BRAT): at startup, every 6 hours and Wednesday 19:30 (game night) while the bridge is off, a minute after a disconnect when an update waited, and via "Check for updates", downloads the latest GitHub release, writes the plugin folder, reloads the plugin |
 | `src/selftest/checks.ts` | Pure self-test helpers: test-campaign guard, order compare, report (tested) |
 
 ## Commands
