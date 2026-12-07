@@ -1,7 +1,7 @@
 # Obsidian plugin testing
 
 Blocking right now: nothing. Sitting K is ready (0.8.0 released, webapp live 23-10-2026).
-Sitting L waits for release 0.9.0 (self-update).
+Sitting L: L3 and L4 ready (0.9.1 released 07-12-2026 to test the self-update).
 
 Automated checks: npm test (pure rules in tests/) and the bridge self-test in Obsidian
 (Ctrl+P > "Run bridge self-test (test campaign)", src/selftest/BridgeSelfTest.ts).
@@ -45,16 +45,9 @@ Before you start:
 ## Sitting L: self-update instead of BRAT (about 10 min, on both PCs)
 
 Before you start:
-- Community plugins shows Highway DnD Tools 0.9.0. If not: BRAT > update, restart Obsidian.
-  This is the last time BRAT is needed. Same on the DM's PC.
+- Settings > Highway DnD Tools shows Version 0.9.0 (do not update by hand).
 
-- [ ] L1 Obsidian: Settings > Highway DnD Tools > Check for updates now > Check now.
-      -> The line under it says "Up to date (0.9.0)".
-
-- [ ] L2 BRAT settings: remove Highway DnD Tools from BRAT's plugin list.
-      -> Community plugins still shows Highway DnD Tools 0.9.0, switched on.
-
-- [ ] L3 At the next release (or a test release 0.9.1): restart Obsidian, wait 10 seconds.
+- [ ] L3 Restart Obsidian, wait 10 seconds.
       -> A notice "Highway DnD Tools updated to 0.9.1. Reloading the plugin".
       -> Settings shows Version 0.9.1, without restarting Obsidian again.
 
@@ -62,6 +55,8 @@ Before you start:
       -> The DM's settings show 0.9.1.
 
 ## Results so far
+
+- 07-12-2026: L1 and L2 passed (0.9.0 says "Up to date", removed from BRAT, plugin still on).
 
 - 21-10-2026: self-test built (on `develop`, not released). It checks old steps A1-A5, B1-B4, C1-C4, D1-D5 and E5 by itself.
 - 21-10-2026 first run: 16 passed. C1 and A3 failed because the test's made-up "Ogg of the Cragmaw tribe" had the same name as the real character in the TEST campaign (a test bug, now renamed "Zorvath").
