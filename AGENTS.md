@@ -8,7 +8,7 @@ Paths below use `<drive>`: `D:` on Tim's desktop, `C:` on his other PCs.
 
 ## What this is
 
-Obsidian plugin (id `highway-dnd-tools`) for the DM of Tim's D&D group. Main feature: a live **bridge between the Obsidian Initiative Tracker plugin (IT) and the webapp's initiative tracker** (`<drive>:\Webapps\wildshape-tracker`, Firebase project `wildshape-tracker`): combatants, HP, AC, conditions, turns and deaths sync both ways. Only the DM uses it.
+Obsidian plugin (id `highway-dnd-tools`) for the DM of Tim's D&D group. Main feature: a live **bridge between the Obsidian Initiative Tracker plugin (IT) and the webapp's initiative tracker** (`<drive>:\Webapps\highwaytable`, Firebase project `wildshape-tracker`): combatants, HP, AC, conditions, turns and deaths sync both ways. Only the DM uses it.
 
 | Path | Purpose |
 | --- | --- |
