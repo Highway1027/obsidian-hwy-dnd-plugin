@@ -4,7 +4,7 @@ Rules and context for every AI coding agent (Claude Code, Antigravity, Codex). T
 
 Paths below use `<drive>`: `D:` on Tim's desktop, `C:` on his other PCs.
 
-**Start of a session:** read `docs/STATUS.md`. Hand tests still open are in `docs/TESTING.md` (sittings; how to write them is at its top).
+**Start of a session:** read `docs/STATUS.md`. Open tests: Tim's test page (rule below) and `docs/agent-tests.md`.
 
 ## What this is
 
@@ -50,7 +50,8 @@ If git refuses with "dubious ownership" (the desktop folder was created on anoth
 - **Link by id, not name**: IT id ↔ webapp `obsidianId`. Names are only a fallback for the first match (full name, or first name when unique).
 - Keep matching and mapping logic pure (in `linking.ts` / `fieldMapping.ts`) and covered by `tests/`.
 - IT internals (Svelte stores) can change with IT updates: keep all IT access inside `itPluginAccess.ts`.
-- **Newest build before every hand test:** before asking Tim to test anything in Obsidian, make sure his vault runs the code being tested: `npm run vault` for unreleased code (then he reloads the plugin), or a release (the plugin updates itself at startup; settings > "Check now" forces it). Name the build (date and time, or version) in the sitting's "Before you start". If the test also needs webapp changes, they must be deployed first; say so.
+- **Tim tests from a page, not from a file** (Tim, 27-12-2026): https://claude.ai/artifact/GawzXc12zUomZkfviTmMam. Every test he has to do himself goes there, by subject and priority; what an agent can check goes to `docs/agent-tests.md`. How to read, change and clear the page: `~/.claude/ai-setup/testing-format.md`; its address for the tools: `docs/test-page.json`. `docs/TESTING.md` is a copy written by a script: never edit it by hand. Codex and Antigravity: put a wish under "For Tim's page" in `docs/agent-tests.md`. This repo is public: no names, private details or words of Tim in the tests or the history.
+- **Newest build before every hand test:** before asking Tim to test anything in Obsidian, make sure his vault runs the code being tested: `npm run vault` for unreleased code (then he reloads the plugin), or a release (the plugin updates itself at startup; settings > "Check now" forces it). Name the build (date and time, or version) in the test on the page (`where`, or the note of its section). If the test also needs webapp changes, they must be deployed first; say so.
 - Webapp-side changes (Firestore rules, initiative functions) follow the webapp `AGENTS.md`.
 - Obsidian plugin basics: register listeners with `this.registerEvent`/`registerInterval` so they unload cleanly; no network calls beyond Firebase and the GitHub releases API (self-update); `main.js` is build output (git-ignored).
 
@@ -62,5 +63,5 @@ Work on `develop`. Merging to `main` with a new version in `manifest.json` publi
 
 - At session start name the top open items from `docs/STATUS.md`. When a new idea comes up mid-task, ask **"Now, or park it in the backlog?"** (small same-area fixes excepted); parked ideas go to the Inbox in `docs/STATUS.md`.
 - Skills: `plugin-release`, `plugin-wrap-up` (`.claude/skills/`; Antigravity loads them through `.agent/skills.json`). Fix a skill as soon as it proves wrong; propose one when a routine repeats.
-- End of a session: run the `plugin-wrap-up` skill (STATUS, TESTING, history, newest build in the vault, commit, kickstart prompt for the next chat).
+- End of a session: run the `plugin-wrap-up` skill (STATUS, test lists, history, newest build in the vault, commit, kickstart prompt for the next chat).
 - Tim prefers plain English, short sentences, dates as DD-MM-YYYY.
